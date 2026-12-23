@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bisakah Lulus dengan Menebak?</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Bisakah Lulus dengan Menebak?</h1><p>Uji keberuntungan Raka di lembar jawaban, lalu buktikan dengan hitungan.</p>
+<div class="atur"><label>Jumlah (n)<input id="n" type="number" min="1" max="1000" value="5"></label>
+<label>Peluang benar (p)<input id="p" type="number" min="0" max="1" step="0.01" value="0.25"></label><label>Minimal benar (k)<input id="k" type="number" min="0" value="3"></label>
+<button onclick="buat()">Hitung probabilitas</button></div>
+<p>Contoh cepat: <button class="alt" onclick="contoh(10,0.5,5)">n=10, p=0.5, k=5</button> <button class="alt" onclick="contoh(20,0.3,6)">n=20, p=0.3, k=6</button> <button class="alt" onclick="contoh(15,0.7,10)">n=15, p=0.7, k=10</button> <button class="alt" onclick="contoh(50,0.02,2)">n=50, p=0.02, k=2</button></p><p id="pesan" role="alert"></p>
+<section id="hasil"><div id="panggung"><div id="rumusAnim"></div><div class="isi"><div id="titik"></div><div id="batang"></div></div></div>
+<button class="alt" onclick="animasi()">Putar ulang animasi</button><h2>Hasil perhitungan</h2><div id="kartu"></div>
+<h2>Grafik distribusi</h2><button onclick="grafik('pmf')">PMF</button> <button onclick="grafik('cdf')">CDF</button><div id="grafik"></div>
+<h2>Solusi langkah demi langkah</h2><ol id="langkah"></ol>
+<h2>Tabel distribusi</h2><div class="gulir"><table id="tabel"></table></div></section>
+<section id="kasus"><h2>Studi kasus</h2><p id="cerita"></p>
+<div id="papan"></div><button class="alt" onclick="simulasi()">Tebak semua soal</button><p id="hasilSim" aria-live="polite"></p>
+<hr style="margin:24px 0;border:0;border-top:1px solid #9995">
+<h2>Analisis AI</h2><button onclick="tanyaAI()">Tanya Penjelasan AI</button><p id="hasilAI" aria-live="polite"></p>
+</section>
+</main><script>const prob=()=>+$('p').value;
+const CFG={
+cerita:(n,p,k)=>`Raka belum belajar dan menebak semua ${n} soal pilihan ganda. Peluang tebakannya benar di tiap soal adalah ${num(p)}. Ia lulus jika menjawab benar minimal ${k} soal.`,
+hasil:(x,n)=>`Simulasi: tebakan benar ${x} dari ${n} soal.`};</script><script src="script.js"></script></body></html>
