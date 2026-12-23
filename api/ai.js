@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method tidak diizinkan. Gunakan POST.' });
   }
 
-  const { n, p, k, tepatK, minimalK } = req.body;
+  const { n, p, k, tepatK, minimalK, sim } = req.body;
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -13,18 +13,28 @@ export default async function handler(req, res) {
   const persenTepat = (tepatK * 100).toFixed(2);
   const persenLulus = (minimalK * 100).toFixed(2);
   const rataRata = (n * p).toFixed(2);
+  const infoSim = sim
+    ? `- Hasil simulasi tebakan barusan: benar ${sim.benar} dari ${sim.total} soal (${sim.benar >= k ? 'LULUS' : 'TIDAK LULUS'})`
+    : `- Belum menjalankan simulasi tebakan acak.`;
 
-  const prompt = `Kamu adalah asisten statistik. Berdasarkan hasil simulasi distribusi binomial berikut:
+  const prompt = `Kamu adalah asisten statistik. Berdasarkan parameter dan hasil simulasi distribusi binomial berikut:
 - Jumlah soal (n) = ${n}
 - Peluang menebak benar per soal (p) = ${p}
 - Syarat minimal benar untuk lulus (k) = ${k}
 - Peluang tepat ${k} soal benar P(X = ${k}) = ${tepatK.toFixed(4)} (${persenTepat}%)
 - Peluang lulus / minimal ${k} benar P(X >= ${k}) = ${minimalK.toFixed(4)} (${persenLulus}%)
 - Rata-rata tebakan benar (mean) = ${rataRata}
+${infoSim}
 
-Buatkan output dalam bahasa Indonesia dengan format yang rapi dan singkat:
-1. **Rangkuman Hasil**: Jelaskan arti angka-angka tersebut dengan bahasa yang mudah dipahami.
-2. **Studi Kasus (Raka)**: Buat narasi studi kasus singkat tentang Raka yang mengerjakan ujian dengan parameter di atas, lalu simpulkan apakah mengandalkan tebakan layak atau tidak.`;
+Buatkan output dalam bahasa Indonesia dengan format yang rapi (gunakan heading ### dan teks tebal **):
+### 1. Rangkuman Hasil
+Jelaskan arti angka-angka tersebut dengan singkat dan kaitkan dengan hasil simulasi jika sudah dijalankan.
+
+### 2. Studi Kasus
+Buat cerita studi kasus singkat yang unik sesuai angka n=${n}, p=${p}, dan k=${k} di atas (bukan hanya menebak ujian, bisa divariasikan konteksnya).
+
+### 3. Pertanyaan Latihan
+Buat 2 pertanyaan singkat berdasarkan studi kasus dan angka tersebut agar pembaca bisa berpikir dan berlatih.`;
 
   try {
     const response = await fetch(

@@ -3,18 +3,20 @@ function pmf(n,p,k){let l=0;for(let i=1;i<=k;i++)l+=Math.log((n-k+i)/i);return M
 const jumlah=(n,p,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=pmf(n,p,i);return s};
 const f=x=>x.toFixed(4).replace('.',',');
 const num=x=>String(+x.toFixed(4)).replace('.',',');
+let hasilSimTerakhir=null;
 function buat(){
  const n=+$('n').value,k=+$('k').value,p=prob();
  $('pesan').textContent='';
  if(!Number.isInteger(n)||!Number.isInteger(k)||n<1||n>1000||k<0||k>n||!(p>0&&p<1)){
   $('pesan').textContent='Periksa angka: n 1–1000, k 0 sampai n, p di antara 0 dan 1.';$('hasil').hidden=$('kasus').hidden=true;return}
  $('cerita').textContent=CFG.cerita(n,p,k);
- $('kasus').hidden=false;gambar(Math.min(n,100));$('hasilSim').textContent='';$('hasilAI').textContent='';$('hasil').hidden=false;tampil(n,p,k);
+ $('kasus').hidden=false;gambar(Math.min(n,100));hasilSimTerakhir=null;$('hasilSim').textContent='';$('hasilAI').textContent='';$('hasil').hidden=false;tampil(n,p,k);
 }
 function gambar(n){$('papan').innerHTML=Array.from({length:n},(_,i)=>`<span>${i+1}</span>`).join('')}
 function simulasi(){
  const p=prob();let x=0;const el=[...$('papan').children];
  el.forEach((e,i)=>{const kena=Math.random()<p;x+=kena;e.className='';void e.offsetWidth;e.style.animationDelay=i*.05+'s';e.className=kena?'kena':'lolos'});
+ hasilSimTerakhir={benar:x,total:el.length};
  $('hasilSim').textContent=CFG.hasil(x,el.length);
 }
 let data,mode='pmf';
@@ -53,15 +55,22 @@ async function tanyaAI(){
  const n=+$('n').value,k=+$('k').value,p=prob();
  if(!data||!data[k])return;
  const d=data[k],el=$('hasilAI');
- el.textContent='Sedang meminta penjelasan AI...';
+ el.textContent='Sedang membuat rangkuman, studi kasus, dan pertanyaan...';
  try{
   const res=await fetch('/api/ai',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({n,p,k,tepatK:d.x,minimalK:d.g})
+   body:JSON.stringify({n,p,k,tepatK:d.x,minimalK:d.g,sim:hasilSimTerakhir})
   });
   const json=await res.json();
-  el.textContent=json.jawaban||json.error||'Gagal memuat jawaban.';
+  const teks=json.jawaban||json.error||'Gagal memuat jawaban.';
+  el.innerHTML=teks
+   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+   .replace(/^---$/gm,'<hr>')
+   .replace(/^### (.*)$/gm,'<h3>$1</h3>')
+   .replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')
+   .replace(/\*(.*?)\*/g,'<i>$1</i>')
+   .replace(/\n/g,'<br>');
  }catch(err){
   el.textContent='Gagal terhubung ke server API (/api/ai).';
  }
